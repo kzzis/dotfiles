@@ -16,7 +16,9 @@ return {
         -- customize lsp formatting options
         formatting = {
             format_on_save = { enabled = true },
-            disabled = {},
+            -- prettier(none-ls) にフォーマットを任せるため tsserver 側は無効化。
+            -- 二重整形とクォートの揺り戻しを防ぐ。
+            disabled = { "ts_ls" },
             timeout_ms = 1000,
         },
         -- enable servers that you already have installed without mason
@@ -30,12 +32,30 @@ return {
             ts_ls = {
                 init_options = {
                     preferences = {
+                        -- JSX 属性のクォート。tsserver では auto-import 等と共通の設定
+                        quotePreference = "double",
+                        jsxAttributeCompletionStyle = "auto",
                         includeCompletionsWithSnippetText = true,
                         includeCompletionsForImportStatements = true,
                     },
                 },
             },
             omnisharp = {
+                -- OmniSharp は global.json を見ず、見える中で最新の .NET SDK を選ぶ
+                -- (RollForward の既定が latestMajor)。mise に新しい SDK を入れると
+                -- net8 プロジェクトで System.Object 等が解決できなくなるため、
+                -- プロジェクトの global.json から Sdk:Version / Sdk:RollForward を渡して固定する。
+                on_new_config = function(new_config, new_root_dir)
+                    if type(new_config.cmd) ~= "table" then return end
+                    local gj = vim.fs.find("global.json", { path = new_root_dir, upward = true, type = "file" })[1]
+                    if not gj then return end
+                    local ok, data = pcall(vim.json.decode, table.concat(vim.fn.readfile(gj), "\n"))
+                    local sdk = ok and type(data) == "table" and data.sdk or nil
+                    if sdk and sdk.version then
+                        table.insert(new_config.cmd, "Sdk:Version=" .. sdk.version)
+                        table.insert(new_config.cmd, "Sdk:RollForward=" .. (sdk.rollForward or "latestPatch"))
+                    end
+                end,
                 enable_roslyn_analyzers = true,
                 organize_imports_on_format = true,
                 enable_import_completion = true,
@@ -48,6 +68,11 @@ return {
                 analyses = {
                     unusedparams = true, -- 未使用の引数警告
                     unusedwrite = true -- 未使用の変数書き込み警告
+                }
+            },
+            rust_analyzer = {
+                check = {
+                    command = "clippy" -- cargo check の代わりに clippy を使う
                 }
             }
         },

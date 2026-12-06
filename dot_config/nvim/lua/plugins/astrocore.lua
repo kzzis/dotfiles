@@ -58,6 +58,7 @@ return {
         ["<D-/>"] = { "gcc", desc = "Toggle comment", remap = true },
         ["dd"] = { '"_dd', desc = "Delete line (no yank)" },
         ["x"] = { '"_x', desc = "Delete char (no yank)" },
+        ["<Leader>D"] = { "<Cmd>%d _<CR>", desc = "Delete all lines (no yank)" },
         ["<A-Up>"] = { ":m-2<CR>==", desc = "Move line up" },
         ["<A-Down>"] = { ":m+1<CR>==", desc = "Move line down" },
         ["<S-A-Down>"] = { "yyp", desc = "Duplicate line down" },
