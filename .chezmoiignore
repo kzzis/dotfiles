@@ -32,3 +32,5 @@ Library/Caches/com.microsoft.VSCode/
 # ゴミ箱・一時ファイル
 .Trash/w
 tmp/
+
+.config/nvim/.claude
