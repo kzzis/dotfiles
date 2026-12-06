@@ -1,38 +1,45 @@
 -- Customize Mason plugins
+-- 実行環境（node / dotnet / cargo / python）がある場合だけ、対応するツールを自動インストールする。
+-- 無い環境では起動時のインストール失敗を避けるためスキップする。
+
+local function has(bin) return vim.fn.executable(bin) == 1 end
+
+local function collect(items)
+  local out = {}
+  for _, item in ipairs(items) do
+    if item.cond then table.insert(out, item.name) end
+  end
+  return out
+end
 
 ---@type LazySpec
 return {
-  -- use mason-lspconfig to configure LSP installations
   {
     "williamboman/mason-lspconfig.nvim",
-    -- overrides `require("mason-lspconfig").setup(...)`
     opts = {
-      ensure_installed = {
-        "lua_ls",
-        "omnisharp",
-        "ts_ls",
-        "emmet_language_server",
+      ensure_installed = collect {
+        { name = "lua_ls", cond = true },
+        { name = "omnisharp", cond = has "dotnet" },
+        { name = "ts_ls", cond = has "node" },
+        { name = "emmet_language_server", cond = has "node" },
+        { name = "rust_analyzer", cond = has "cargo" },
       },
     },
   },
-  -- use mason-null-ls to configure Formatters/Linter installation for null-ls sources
   {
     "jay-babu/mason-null-ls.nvim",
-    -- overrides `require("mason-null-ls").setup(...)`
     opts = {
-      ensure_installed = {
-        "stylua",
-        -- add more arguments for adding more null-ls sources
+      ensure_installed = collect {
+        { name = "stylua", cond = true },
+        { name = "prettierd", cond = has "node" },
       },
     },
   },
   {
     "jay-babu/mason-nvim-dap.nvim",
-    -- overrides `require("mason-nvim-dap").setup(...)`
     opts = {
-      ensure_installed = {
-        "python",
-        -- add more arguments for adding more debuggers
+      ensure_installed = collect {
+        { name = "python", cond = has "python3" },
       },
     },
   },
