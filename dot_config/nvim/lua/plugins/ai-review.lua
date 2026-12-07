@@ -1,10 +1,20 @@
+-- Local development checkout of differ.nvim (https://github.com/kzzis/differ.nvim)
+-- ~/Dev/differ.nvim を優先し、旧名の ~/Dev/ai-review.nvim にも対応する。
+local dir
+for _, path in ipairs { "~/Dev/differ.nvim", "~/Dev/ai-review.nvim" } do
+  local expanded = vim.fn.expand(path)
+  if vim.uv.fs_stat(expanded) then
+    dir = expanded
+    break
+  end
+end
+
 ---@type LazySpec
 return {
-  -- Local development checkout of differ.nvim
-  dir = vim.fn.expand "~/Dev/ai-review.nvim",
+  dir = dir or vim.fn.expand "~/Dev/differ.nvim",
   name = "differ.nvim",
   -- チェックアウトが無い環境ではスキップ（lazy のエラーを避ける）
-  cond = function() return vim.uv.fs_stat(vim.fn.expand "~/Dev/ai-review.nvim") ~= nil end,
+  cond = dir ~= nil,
   cmd = {
     "Differ",
     "DifferAsk",
