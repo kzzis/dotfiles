@@ -12,10 +12,11 @@ return {
   opts = {
     -- Configure core features of AstroNvim
     features = {
-      large_buf = { size = 1024 * 256, lines = 10000, notify = false }, -- set global limits for large files for disabling features like treesitter
+      -- v6 で large_buf は line_length が増え、`enabled` に関数を取れるようになった
+      large_buf = { size = 1024 * 256, lines = 10000, line_length = 1000, notify = false },
       autopairs = true, -- enable autopairs at start
       cmp = true, -- enable completion at start
-      diagnostics_mode = 3, -- diagnostic mode on start (0 = off, 1 = no signs/virtual text, 2 = no virtual text, 3 = on)
+      diagnostics = true, -- v6 で `diagnostics_mode` (0-3) から真偽値へ変わった
       highlighturl = true, -- highlight URLs at start
       notifications = true, -- enable notifications at start
     },
@@ -62,12 +63,27 @@ return {
         ["<A-Up>"] = { ":m-2<CR>==", desc = "Move line up" },
         ["<A-Down>"] = { ":m+1<CR>==", desc = "Move line down" },
         ["<S-A-Down>"] = { "yyp", desc = "Duplicate line down" },
+        -- 未設定の <C-z> はターミナル版 Neovim では suspend (バックグラウンドへ) に
+        -- 割り当てられている。Windows のエディタ的な undo/redo に寄せる。
+        -- <C-y> は本来「1行上にスクロール」だが、redo の対として上書きする。
+        ["<C-z>"] = { "u", desc = "Undo" },
+        ["<C-y>"] = { "<C-r>", desc = "Redo" },
+      },
+      i = {
+        -- <C-o> で1コマンドだけノーマルモードに入って undo/redo し、そのまま
+        -- インサートモードへ戻る (カーソル位置も維持される)
+        ["<C-z>"] = { "<C-o>u", desc = "Undo (stay in insert mode)" },
+        ["<C-y>"] = { "<C-o><C-r>", desc = "Redo (stay in insert mode)" },
       },
       v = {
         ["<D-/>"] = { "gc", desc = "Toggle comment", remap = true },
         ["<A-Up>"] = { ":m '<-2<CR>gv=gv", desc = "Move selection up" },
         ["<A-Down>"] = { ":m '>+1<CR>gv=gv", desc = "Move selection down" },
         ["<S-A-Down>"] = { "ygv<Esc>p", desc = "Duplicate selection down" },
+        -- Visual モードの素の `u`/`<C-r>` は undo/redo ではなく「選択範囲を
+        -- 小文字化/大文字化」なので、先に選択解除 (<Esc>) してから undo/redo する
+        ["<C-z>"] = { "<Esc>u", desc = "Undo" },
+        ["<C-y>"] = { "<Esc><C-r>", desc = "Redo" },
       },
       t = {
         ["<Esc><Esc>"] = {

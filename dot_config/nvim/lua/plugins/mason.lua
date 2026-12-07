@@ -1,4 +1,10 @@
 -- Customize Mason plugins
+--
+-- AstroNvim v6 での変更点:
+--   * mason / mason-lspconfig の GitHub org が williamboman → mason-org へ移動
+--   * mason-null-ls と mason-nvim-dap は mason-tool-installer に統合され、
+--     フォーマッタ・リンタ・デバッガは `ensure_installed` にまとめて書く
+--
 -- 実行環境（node / dotnet / cargo / python）がある場合だけ、対応するツールを自動インストールする。
 -- 無い環境では起動時のインストール失敗を避けるためスキップする。
 
@@ -15,7 +21,23 @@ end
 ---@type LazySpec
 return {
   {
-    "williamboman/mason-lspconfig.nvim",
+    "mason-org/mason.nvim",
+    -- mason は Windows では npm を "npm.cmd" という名前で探す
+    -- (mason-core/spawn.lua:14 で決め打ち) が、mise の shim は npm と
+    -- npm.exe しか生成しないため "npm.cmd is not executable" で失敗する。
+    -- mise が解決した node 本体のディレクトリ (npm.cmd / npx.cmd / node.exe が
+    -- 揃っている) を PATH の先頭に足して解決する。shim も経由しなくなる。
+    init = function()
+      if vim.fn.has "win32" == 0 then return end
+      if has "npm.cmd" then return end
+      if not has "mise" then return end
+      local npm = vim.trim(vim.fn.system { "mise", "which", "npm" })
+      if vim.v.shell_error ~= 0 or npm == "" then return end
+      vim.env.PATH = vim.fn.fnamemodify(npm, ":h") .. ";" .. vim.env.PATH
+    end,
+  },
+  {
+    "mason-org/mason-lspconfig.nvim",
     opts = {
       ensure_installed = collect {
         { name = "lua_ls", cond = true },
@@ -27,19 +49,23 @@ return {
     },
   },
   {
-    "jay-babu/mason-null-ls.nvim",
+    -- 旧 mason-null-ls (stylua, prettierd) と mason-nvim-dap (debugpy) の置き換え先
+    "WhoIsSethDaniel/mason-tool-installer.nvim",
     opts = {
       ensure_installed = collect {
         { name = "stylua", cond = true },
+        { name = "debugpy", cond = has "python3" or has "python" },
+        -- nvim-treesitter main ブランチはパーサのビルドに tree-sitter CLI を使う
+        { name = "tree-sitter-cli", cond = true },
+        -- JS/TS/CSS/JSON/YAML/Markdown を保存時に整形する (none-ls.lua を参照)。
+        -- biome は mason 経由だと入らない: パッケージ本体 (npm install) は
+        -- 成功するが、付随する VSCode 向け LSP 設定スキーマを
+        -- raw.githubusercontent.com から取得する任意のステップで毎回失敗し
+        -- (社内ネットワークからその host に到達できない様子)、全体が
+        -- インストール失敗扱いになる。フォーマットには不要なステップなので、
+        -- `npm install -g @biomejs/biome` で直接入れ、none-ls.lua 側で
+        -- そのパスを解決している。
         { name = "prettierd", cond = has "node" },
-      },
-    },
-  },
-  {
-    "jay-babu/mason-nvim-dap.nvim",
-    opts = {
-      ensure_installed = collect {
-        { name = "python", cond = has "python3" },
       },
     },
   },

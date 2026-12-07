@@ -6,26 +6,29 @@ return {
     config = function() require("lsp_signature").setup({ hint_prefix = "💡 " }) end,
   },
 
+  -- AstroNvim v6 は aerial を `version = "^3"` で縛るが、v4.0.0 が Neovim 0.12 対応版
+  -- (`node:start()` → `node:range()`、nvim<0.12 のサポート打ち切り)。
+  -- v2 系は 0.11 で配列を返すようになった `iter_matches` を単一ノードとして扱うため、
+  -- treesitter バックエンドが `node:start()` で落ちていた。
   {
-    "rcarriga/nvim-notify",
-    opts = { background_colour = "#1e1e2e" },
+    "stevearc/aerial.nvim",
+    version = "^4",
   },
 
+  -- 旧 alpha-nvim のダッシュボードを snacks.dashboard へ移植したもの。
+  -- (v6 では alpha-nvim / nvim-notify は snacks に置き換わったので使わない)
   {
-    "goolord/alpha-nvim",
-    dependencies = {
-      "MunifTanjim/nui.nvim",
-      "MaximilianLloyd/ascii.nvim",
-    },
+    "folke/snacks.nvim",
+    dependencies = { "MaximilianLloyd/ascii.nvim" },
     opts = function(_, opts)
-      opts.section.header.val = require("ascii").art.text.neovim.default1
-
       local get_icon = require("astroui").get_icon
-      table.insert(opts.section.buttons.val, opts.button("LDR e", get_icon("FolderOpen", 2, true) .. "Files (oil)  "))
-      table.insert(
-        opts.section.buttons.val,
-        opts.button("LDR E", get_icon("FolderClosed", 2, true) .. "Explorer (neo-tree)  ")
-      )
+
+      opts.dashboard.preset.header = table.concat(require("ascii").art.text.neovim.default1, "\n")
+
+      vim.list_extend(opts.dashboard.preset.keys, {
+        { key = "e", action = "<Leader>e", icon = get_icon("FolderOpen", 0, true), desc = "Files (oil)  " },
+        { key = "E", action = "<Leader>E", icon = get_icon("FolderClosed", 0, true), desc = "Explorer (neo-tree)  " },
+      })
 
       return opts
     end,
@@ -40,12 +43,20 @@ return {
   },
 
   {
-    "numToStr/Comment.nvim",
-    config = function() require("Comment").setup() end,
+    "windwp/nvim-autopairs",
+    -- 既定では次の文字が英数字等だったり同じ行に閉じ括弧があると補完しないため、常に補完させる
+    opts = {
+      enable_check_bracket_line = false,
+      ignored_next_char = "",
+    },
+    config = function(plugin, opts)
+      require "astronvim.plugins.configs.nvim-autopairs"(plugin, opts)
+    end,
   },
 
   {
     "esmuellert/codediff.nvim",
+    dependencies = { "MunifTanjim/nui.nvim" },
     cmd = "CodeDiff",
     keys = {
       -- <leader>gd は gitsigns の diffthis が buffer-local で押さえているので避ける
@@ -56,7 +67,12 @@ return {
       { "<leader>gV", "<cmd>CodeDiff history<cr>", desc = "CodeDiff history (repo)" },
       { "<leader>gvv", "<cmd>CodeDiff<cr>", desc = "CodeDiff working tree changes" },
     },
-    config = function() require("codediff").setup() end,
+    opts = {
+      diff = {
+        layout = "side-by-side",
+        highlight_priority = 200, -- win over vim-illuminate / LSP document highlights
+      },
+    },
   },
 
   {
@@ -110,41 +126,6 @@ return {
     dependencies = { "nvim-lua/plenary.nvim" },
     keys = {
       { "<leader>gg", "<cmd>LazyGit<cr>", desc = "LazyGit" },
-    },
-  },
-
-  {
-    "onsails/lspkind.nvim",
-    opts = {
-      mode = "symbol_text",
-      preset = "codicons",
-      symbol_map = {
-        Text = "📝",
-        Method = "🔧",
-        Function = "⚡",
-        Constructor = "🏗",
-        Field = "🌱",
-        Variable = "💡",
-        Class = "🏛",
-        Interface = "🔌",
-        Module = "📦",
-        Property = "🔑",
-        Unit = "📏",
-        Value = "🎯",
-        Enum = "🎲",
-        Keyword = "🔑",
-        Snippet = "✂",
-        Color = "🎨",
-        File = "📄",
-        Reference = "🔗",
-        Folder = "📁",
-        EnumMember = "🔢",
-        Constant = "⚓",
-        Struct = "🏗",
-        Event = "🎉",
-        Operator = "➕",
-        TypeParameter = "📌",
-      },
     },
   },
 }

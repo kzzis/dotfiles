@@ -34,3 +34,20 @@ Library/Caches/com.microsoft.VSCode/
 tmp/
 
 .config/nvim/.claude
+
+# OS ごとの出し分け
+{{ if ne .chezmoi.os "windows" }}
+# Neovim: nvim-treesitter のパーサビルド用 C コンパイラ shim (Windows 専用)
+.config/nvim/bin
+{{ end }}
+{{ if eq .chezmoi.os "windows" }}
+# macOS 専用 (Homebrew / Karabiner / launchd / Ghostty / tmux)
+README.md
+Brewfile
+Library
+.config/ghostty
+.config/karabiner
+.config/karabiner-hhkb-switch
+.config/tmux
+.config/tmuxinator
+{{ end }}
