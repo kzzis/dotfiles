@@ -1,0 +1,2 @@
+# 名前を変えた・管理をやめたファイル (apply 時にホーム側から削除される)
+.config/nvim/lua/plugins/ai-review.lua
