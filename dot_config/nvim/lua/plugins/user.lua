@@ -12,21 +12,16 @@ return {
   },
 
   {
-    "goolord/alpha-nvim",
-    dependencies = {
-      "MunifTanjim/nui.nvim",
-      "MaximilianLloyd/ascii.nvim",
-    },
+    -- AstroNvim v6 以降のダッシュボードは alpha-nvim ではなく snacks.nvim
+    "folke/snacks.nvim",
+    dependencies = { "MaximilianLloyd/ascii.nvim", "MunifTanjim/nui.nvim" },
     opts = function(_, opts)
-      opts.section.header.val = require("ascii").art.text.neovim.default1
+      local preset = opts.dashboard.preset
+      preset.header = table.concat(require("ascii").art.text.neovim.default1, "\n")
 
       local get_icon = require("astroui").get_icon
-      table.insert(opts.section.buttons.val, opts.button("LDR e", get_icon("FolderOpen", 2, true) .. "Files (oil)  "))
-      table.insert(
-        opts.section.buttons.val,
-        opts.button("LDR E", get_icon("FolderClosed", 2, true) .. "Explorer (neo-tree)  ")
-      )
-
+      table.insert(preset.keys, { key = "e", action = "<Leader>e", icon = get_icon("FolderOpen", 0, true), desc = "Files (oil)  " })
+      table.insert(preset.keys, { key = "E", action = "<Leader>E", icon = get_icon("FolderClosed", 0, true), desc = "Explorer (neo-tree)  " })
       return opts
     end,
   },

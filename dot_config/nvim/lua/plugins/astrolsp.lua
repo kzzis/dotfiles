@@ -45,16 +45,29 @@ return {
                 -- (RollForward の既定が latestMajor)。mise に新しい SDK を入れると
                 -- net8 プロジェクトで System.Object 等が解決できなくなるため、
                 -- プロジェクトの global.json から Sdk:Version / Sdk:RollForward を渡して固定する。
-                on_new_config = function(new_config, new_root_dir)
-                    if type(new_config.cmd) ~= "table" then return end
-                    local gj = vim.fs.find("global.json", { path = new_root_dir, upward = true, type = "file" })[1]
-                    if not gj then return end
-                    local ok, data = pcall(vim.json.decode, table.concat(vim.fn.readfile(gj), "\n"))
-                    local sdk = ok and type(data) == "table" and data.sdk or nil
-                    if sdk and sdk.version then
-                        table.insert(new_config.cmd, "Sdk:Version=" .. sdk.version)
-                        table.insert(new_config.cmd, "Sdk:RollForward=" .. (sdk.rollForward or "latestPatch"))
+                -- nvim 0.11+ の vim.lsp.config では on_new_config は呼ばれないので、cmd を関数にして起動時に組み立てる。
+                cmd = function(dispatchers, config)
+                    local cmd = {
+                        vim.fn.executable "OmniSharp" == 1 and "OmniSharp" or "omnisharp",
+                        "-z",
+                        "--hostPID",
+                        tostring(vim.fn.getpid()),
+                        "DotNet:enablePackageRestore=false",
+                        "--encoding",
+                        "utf-8",
+                        "--languageserver",
+                    }
+                    local root = config.root_dir
+                    local gj = root and vim.fs.find("global.json", { path = root, upward = true, type = "file" })[1]
+                    if gj then
+                        local ok, data = pcall(vim.json.decode, table.concat(vim.fn.readfile(gj), "\n"))
+                        local sdk = ok and type(data) == "table" and data.sdk or nil
+                        if sdk and sdk.version then
+                            table.insert(cmd, "Sdk:Version=" .. sdk.version)
+                            table.insert(cmd, "Sdk:RollForward=" .. (sdk.rollForward or "latestPatch"))
+                        end
                     end
+                    return vim.lsp.rpc.start(cmd, dispatchers, { cwd = root })
                 end,
                 enable_roslyn_analyzers = true,
                 organize_imports_on_format = true,
@@ -129,7 +142,7 @@ return {
                     end,
                     desc = "Toggle LSP semantic highlight (buffer)",
                     cond = function(client)
-                        return client.supports_method "textDocument/semanticTokens/full" and vim.lsp.semantic_tokens ~=
+                        return client:supports_method "textDocument/semanticTokens/full" and vim.lsp.semantic_tokens ~=
                                    nil
                     end
                 }

@@ -1,23 +1,13 @@
+-- nvim-treesitter は main ブランチ（書き直し版）になり、ensure_installed は
+-- astrocore の treesitter.ensure_installed で指定する。C コンパイラ順の指定
+-- (旧 install.compilers) は無くなったので、パーサーのビルドは tree-sitter CLI と cc に任せる。
 ---@type LazySpec
 return {
-  "nvim-treesitter/nvim-treesitter",
-  opts = function(_, opts)
-    -- cc 系を優先し、zig は C コンパイラが無い環境向けのフォールバック。
-    -- NOTE: macOS では zig 0.15 が libc をリンクできずパーサーのビルドに失敗する
-    -- (undefined symbol: _calloc, __DefaultRuneLocale など)。zig を先頭にしないこと。
-    require("nvim-treesitter.install").compilers = { "cc", "gcc", "clang", "zig" }
-
-    opts.ensure_installed = require("astrocore").list_insert_unique(opts.ensure_installed, {
-      "lua",
-      "vim",
-      "go",
-      "c_sharp",
-      "typescript",
-      "javascript",
-      "tsx",
-      "markdown",
-      "markdown_inline",
-      "rust",
-    })
-  end,
+  "AstroNvim/astrocore",
+  ---@type AstroCoreOpts
+  opts = {
+    treesitter = {
+      ensure_installed = { "go", "c_sharp", "typescript", "javascript", "tsx", "rust" },
+    },
+  },
 }

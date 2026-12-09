@@ -15,7 +15,7 @@ end
 ---@type LazySpec
 return {
   {
-    "williamboman/mason-lspconfig.nvim",
+    "mason-org/mason-lspconfig.nvim",
     opts = {
       ensure_installed = collect {
         { name = "lua_ls", cond = true },
