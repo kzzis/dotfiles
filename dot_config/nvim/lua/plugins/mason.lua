@@ -1,9 +1,11 @@
 -- Customize Mason plugins
 --
--- AstroNvim v6 での変更点:
+-- AstroNvim v6 以降の変更点:
 --   * mason / mason-lspconfig の GitHub org が williamboman → mason-org へ移動
---   * mason-null-ls と mason-nvim-dap は mason-tool-installer に統合され、
---     フォーマッタ・リンタ・デバッガは `ensure_installed` にまとめて書く
+--   * mason-tool-installer があると、AstroNvim は mason-lspconfig / mason-null-ls /
+--     mason-nvim-dap の `ensure_installed` を nil にして無視する
+--     (astronvim/plugins/configs/mason-*.lua)。そのため LSP・フォーマッタ・デバッガは
+--     すべて mason-tool-installer の `ensure_installed` に Mason のパッケージ名で書く。
 --
 -- 実行環境（node / dotnet / cargo / python）がある場合だけ、対応するツールを自動インストールする。
 -- 無い環境では起動時のインストール失敗を避けるためスキップする。
@@ -37,26 +39,17 @@ return {
     end,
   },
   {
-    "mason-org/mason-lspconfig.nvim",
-    opts = {
-      ensure_installed = collect {
-        { name = "lua_ls", cond = true },
-        { name = "omnisharp", cond = has "dotnet" },
-        { name = "ts_ls", cond = has "node" },
-        { name = "emmet_language_server", cond = has "node" },
-        { name = "rust_analyzer", cond = has "cargo" },
-      },
-    },
-  },
-  {
-    -- 旧 mason-null-ls (stylua, prettierd) と mason-nvim-dap (debugpy) の置き換え先
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     opts = {
       ensure_installed = collect {
+        -- LSP
+        { name = "lua-language-server", cond = true },
+        { name = "omnisharp", cond = has "dotnet" },
+        { name = "typescript-language-server", cond = has "node" },
+        { name = "emmet-language-server", cond = has "node" },
+        { name = "rust-analyzer", cond = has "cargo" },
+        -- フォーマッタ
         { name = "stylua", cond = true },
-        { name = "debugpy", cond = has "python3" or has "python" },
-        -- nvim-treesitter main ブランチはパーサのビルドに tree-sitter CLI を使う
-        { name = "tree-sitter-cli", cond = true },
         -- JS/TS/CSS/JSON/YAML/Markdown を保存時に整形する (none-ls.lua を参照)。
         -- biome は mason 経由だと入らない: パッケージ本体 (npm install) は
         -- 成功するが、付随する VSCode 向け LSP 設定スキーマを
@@ -66,6 +59,10 @@ return {
         -- `npm install -g @biomejs/biome` で直接入れ、none-ls.lua 側で
         -- そのパスを解決している。
         { name = "prettierd", cond = has "node" },
+        -- デバッガ
+        { name = "debugpy", cond = has "python3" or has "python" },
+        -- nvim-treesitter main ブランチはパーサのビルドに tree-sitter CLI を使う
+        { name = "tree-sitter-cli", cond = true },
       },
     },
   },

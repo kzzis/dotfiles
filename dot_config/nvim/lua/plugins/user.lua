@@ -6,17 +6,9 @@ return {
     config = function() require("lsp_signature").setup({ hint_prefix = "💡 " }) end,
   },
 
-  -- AstroNvim v6 は aerial を `version = "^3"` で縛るが、v4.0.0 が Neovim 0.12 対応版
-  -- (`node:start()` → `node:range()`、nvim<0.12 のサポート打ち切り)。
-  -- v2 系は 0.11 で配列を返すようになった `iter_matches` を単一ノードとして扱うため、
-  -- treesitter バックエンドが `node:start()` で落ちていた。
-  {
-    "stevearc/aerial.nvim",
-    version = "^4",
-  },
-
   -- 旧 alpha-nvim のダッシュボードを snacks.dashboard へ移植したもの。
-  -- (v6 では alpha-nvim / nvim-notify は snacks に置き換わったので使わない)
+  -- (v6 以降は alpha-nvim / nvim-notify / Comment.nvim / lspkind は snacks・組み込み機能・
+  -- blink.cmp に置き換わったので使わない。aerial は v7 から AstroNvim 側で ^4 に固定される)
   {
     "folke/snacks.nvim",
     dependencies = { "MaximilianLloyd/ascii.nvim" },

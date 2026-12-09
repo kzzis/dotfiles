@@ -49,7 +49,7 @@ return {
                 -- (RollForward の既定が latestMajor)。mise に新しい SDK を入れると
                 -- net8 プロジェクトで System.Object 等が解決できなくなるため、
                 -- プロジェクトの global.json から Sdk:Version / Sdk:RollForward を渡して固定する。
-                -- v6 (vim.lsp.config) では旧 lspconfig の on_new_config が呼ばれないので、
+                -- nvim 0.11+ の vim.lsp.config では on_new_config は呼ばれないので、
                 -- cmd を関数にして起動時に root_dir から global.json を探す。
                 -- 既定の引数は nvim-lspconfig の lsp/omnisharp.lua と同じ。
                 cmd = function(dispatchers, config)
@@ -155,7 +155,7 @@ return {
                     end,
                     desc = "Toggle LSP semantic highlight (buffer)",
                     cond = function(client)
-                        return client.supports_method "textDocument/semanticTokens/full" and vim.lsp.semantic_tokens ~=
+                        return client:supports_method "textDocument/semanticTokens/full" and vim.lsp.semantic_tokens ~=
                                    nil
                     end
                 }
