@@ -12,6 +12,7 @@ return {
     "DifferRefresh",
     "DifferToggleChat",
     "DifferToggleFiles",
+    "DifferFilesView",
     "DifferExplain",
     "DifferExplainToggle",
     "DifferExplainClear",
