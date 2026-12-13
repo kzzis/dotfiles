@@ -1,0 +1,19 @@
+[tools]
+dotnet = "8.0.404"
+ffmpeg = "latest"
+"github:can1357/oh-my-pi" = "19.1.0"
+go = "1.24.0"
+herdr = "latest"
+neovim = "0.12.7"
+node = "23.8.0"
+"npm:@earendil-works/pi-coding-agent" = "latest"
+"npm:@mermaid-js/mermaid-cli" = "11.4"
+"npm:hunkdiff" = "0.16.0"
+op = "latest"
+python = "3.12.8"
+rust = "latest"
+uv = "latest"
+zig = "0.15.2"
+
+[settings.python]
+github_attestations = false
