@@ -1,5 +1,8 @@
 .git
 
+# リポジトリの説明ファイル（ホームに展開しない）
+README.md
+
 # Karabiner: 自動バックアップ・アセットなど
 .config/karabiner/automatic_backups
 .config/karabiner/assets
@@ -38,7 +41,8 @@ tmp/
 # OS ごとの出し分け
 {{ if ne .chezmoi.os "windows" }}
 # Neovim: nvim-treesitter のパーサビルド用 C コンパイラ shim (Windows 専用)
-.config/nvim/bin
+# bin 全体を除外すると identify（mermaid 表示用の代替スクリプト）も展開されないので shim だけにする
+.config/nvim/bin/cc_shim.*
 {{ end }}
 {{ if eq .chezmoi.os "windows" }}
 # macOS 専用 (Homebrew / Karabiner / launchd / Ghostty / tmux)
