@@ -1,0 +1,8 @@
+#!/bin/sh
+# ImageMagick の identify 代替（snacks.image 用）。PNG の「形式 幅x高さ dpi」だけ返す
+for last; do :; done
+f=${last%\[*\]}
+w=$(sips -g pixelWidth "$f" 2>/dev/null | awk '/pixelWidth/{print $2}')
+h=$(sips -g pixelHeight "$f" 2>/dev/null | awk '/pixelHeight/{print $2}')
+[ -n "$w" ] && [ -n "$h" ] || exit 1
+echo "PNG ${w}x${h} 72x72"
