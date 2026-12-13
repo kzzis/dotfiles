@@ -6,12 +6,15 @@ return {
     config = function() require("lsp_signature").setup({ hint_prefix = "💡 " }) end,
   },
 
-  -- 旧 alpha-nvim のダッシュボードを snacks.dashboard へ移植したもの。
-  -- (v6 以降は alpha-nvim / nvim-notify / Comment.nvim / lspkind は snacks・組み込み機能・
-  -- blink.cmp に置き換わったので使わない。aerial は v7 から AstroNvim 側で ^4 に固定される)
   {
+    "rcarriga/nvim-notify",
+    opts = { background_colour = "#1e1e2e" },
+  },
+
+  {
+    -- AstroNvim v6 以降のダッシュボードは alpha-nvim ではなく snacks.nvim
     "folke/snacks.nvim",
-    dependencies = { "MaximilianLloyd/ascii.nvim" },
+    dependencies = { "MaximilianLloyd/ascii.nvim", "MunifTanjim/nui.nvim" },
     keys = {
       -- 大きい図はインラインだと画面外になるので、カーソル位置の図をフロートで全体表示する
       { "<Leader>mp", function() Snacks.image.doc.hover() end, desc = "Mermaid/image preview (float)" },
@@ -46,15 +49,12 @@ return {
       })
     end,
     opts = function(_, opts)
+      local preset = opts.dashboard.preset
+      preset.header = table.concat(require("ascii").art.text.neovim.default1, "\n")
+
       local get_icon = require("astroui").get_icon
-
-      opts.dashboard.preset.header = table.concat(require("ascii").art.text.neovim.default1, "\n")
-
-      vim.list_extend(opts.dashboard.preset.keys, {
-        { key = "e", action = "<Leader>e", icon = get_icon("FolderOpen", 0, true), desc = "Files (oil)  " },
-        { key = "E", action = "<Leader>E", icon = get_icon("FolderClosed", 0, true), desc = "Explorer (neo-tree)  " },
-      })
-
+      table.insert(preset.keys, { key = "e", action = "<Leader>e", icon = get_icon("FolderOpen", 0, true), desc = "Files (oil)  " })
+      table.insert(preset.keys, { key = "E", action = "<Leader>E", icon = get_icon("FolderClosed", 0, true), desc = "Explorer (neo-tree)  " })
       -- Ghostty (kitty graphics protocol) で mermaid/画像をインライン表示。mermaid は mmdc が必要
       opts.image = vim.tbl_deep_extend("force", opts.image or {}, { enabled = true, convert = { notify = true }, doc = {
           enabled = true,
@@ -69,7 +69,6 @@ return {
         local theme = vim.o.background == "light" and "neutral" or "dark"
         return { "-i", "{src}", "-o", "{file}", "-b", "transparent", "-t", theme, "-s", "3" }
       end
-
       return opts
     end,
   },
@@ -83,20 +82,12 @@ return {
   },
 
   {
-    "windwp/nvim-autopairs",
-    -- 既定では次の文字が英数字等だったり同じ行に閉じ括弧があると補完しないため、常に補完させる
-    opts = {
-      enable_check_bracket_line = false,
-      ignored_next_char = "",
-    },
-    config = function(plugin, opts)
-      require "astronvim.plugins.configs.nvim-autopairs"(plugin, opts)
-    end,
+    "numToStr/Comment.nvim",
+    config = function() require("Comment").setup() end,
   },
 
   {
     "esmuellert/codediff.nvim",
-    dependencies = { "MunifTanjim/nui.nvim" },
     cmd = "CodeDiff",
     keys = {
       -- <leader>gd は gitsigns の diffthis が buffer-local で押さえているので避ける
@@ -107,12 +98,7 @@ return {
       { "<leader>gV", "<cmd>CodeDiff history<cr>", desc = "CodeDiff history (repo)" },
       { "<leader>gvv", "<cmd>CodeDiff<cr>", desc = "CodeDiff working tree changes" },
     },
-    opts = {
-      diff = {
-        layout = "side-by-side",
-        highlight_priority = 200, -- win over vim-illuminate / LSP document highlights
-      },
-    },
+    config = function() require("codediff").setup() end,
   },
 
   {
@@ -166,6 +152,41 @@ return {
     dependencies = { "nvim-lua/plenary.nvim" },
     keys = {
       { "<leader>gg", "<cmd>LazyGit<cr>", desc = "LazyGit" },
+    },
+  },
+
+  {
+    "onsails/lspkind.nvim",
+    opts = {
+      mode = "symbol_text",
+      preset = "codicons",
+      symbol_map = {
+        Text = "📝",
+        Method = "🔧",
+        Function = "⚡",
+        Constructor = "🏗",
+        Field = "🌱",
+        Variable = "💡",
+        Class = "🏛",
+        Interface = "🔌",
+        Module = "📦",
+        Property = "🔑",
+        Unit = "📏",
+        Value = "🎯",
+        Enum = "🎲",
+        Keyword = "🔑",
+        Snippet = "✂",
+        Color = "🎨",
+        File = "📄",
+        Reference = "🔗",
+        Folder = "📁",
+        EnumMember = "🔢",
+        Constant = "⚓",
+        Struct = "🏗",
+        Event = "🎉",
+        Operator = "➕",
+        TypeParameter = "📌",
+      },
     },
   },
 }

@@ -16,12 +16,8 @@ return {
         -- customize lsp formatting options
         formatting = {
             format_on_save = { enabled = true },
-            -- ts_ls (tsserver) は null-ls/prettierd と一緒に有効だと
-            -- 保存のたびに両方が順番にフォーマットし、後から走る ts_ls が
-            -- 自前のインデント規則で prettierd の結果を上書きしてしまう
-            -- (.prettierrc の tabWidth が無視される)。ts_ls のフォーマット機能だけ
-            -- 止めて prettierd (none-ls.lua) に一本化する。ts_ls 自体の補完/定義
-            -- ジャンプ等の機能は disabled の対象外なのでそのまま使える。
+            -- prettier(none-ls) にフォーマットを任せるため tsserver 側は無効化。
+            -- 二重整形とクォートの揺り戻しを防ぐ。
             disabled = { "ts_ls" },
             timeout_ms = 1000,
         },
@@ -49,9 +45,7 @@ return {
                 -- (RollForward の既定が latestMajor)。mise に新しい SDK を入れると
                 -- net8 プロジェクトで System.Object 等が解決できなくなるため、
                 -- プロジェクトの global.json から Sdk:Version / Sdk:RollForward を渡して固定する。
-                -- nvim 0.11+ の vim.lsp.config では on_new_config は呼ばれないので、
-                -- cmd を関数にして起動時に root_dir から global.json を探す。
-                -- 既定の引数は nvim-lspconfig の lsp/omnisharp.lua と同じ。
+                -- nvim 0.11+ の vim.lsp.config では on_new_config は呼ばれないので、cmd を関数にして起動時に組み立てる。
                 cmd = function(dispatchers, config)
                     local cmd = {
                         vim.fn.executable "OmniSharp" == 1 and "OmniSharp" or "omnisharp",
@@ -63,7 +57,7 @@ return {
                         "utf-8",
                         "--languageserver",
                     }
-                    local root = config and config.root_dir
+                    local root = config.root_dir
                     local gj = root and vim.fs.find("global.json", { path = root, upward = true, type = "file" })[1]
                     if gj then
                         local ok, data = pcall(vim.json.decode, table.concat(vim.fn.readfile(gj), "\n"))
@@ -73,10 +67,7 @@ return {
                             table.insert(cmd, "Sdk:RollForward=" .. (sdk.rollForward or "latestPatch"))
                         end
                     end
-                    return vim.lsp.rpc.start(cmd, dispatchers, {
-                        cwd = config and config.cmd_cwd or root,
-                        env = config and config.cmd_env,
-                    })
+                    return vim.lsp.rpc.start(cmd, dispatchers, { cwd = root })
                 end,
                 enable_roslyn_analyzers = true,
                 organize_imports_on_format = true,
@@ -93,12 +84,8 @@ return {
                 }
             },
             rust_analyzer = {
-                settings = {
-                    ["rust-analyzer"] = {
-                        check = {
-                            command = "clippy" -- cargo check の代わりに clippy を使う
-                        }
-                    }
+                check = {
+                    command = "clippy" -- cargo check の代わりに clippy を使う
                 }
             }
         },
