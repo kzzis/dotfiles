@@ -33,7 +33,7 @@ Library/Caches/com.microsoft.VSCode/
 **/.DS_Store
 
 # ゴミ箱・一時ファイル
-.Trash/w
+.Trash/
 tmp/
 
 .config/nvim/.claude
