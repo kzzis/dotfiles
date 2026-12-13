@@ -57,6 +57,10 @@ return {
           desc = "Close buffer from tabline",
         },
         ["<D-/>"] = { "gcc", desc = "Toggle comment", remap = true },
+        -- Cmd 系: Ghostty が kitty keyboard protocol で <D-...> を渡してくれる前提
+        ["<D-c>"] = { '"+yy', desc = "Copy line to system clipboard" },
+        ["<D-z>"] = { "u", desc = "Undo" },
+        ["<D-V>"] = { '"+p', desc = "Paste from system clipboard" }, -- <D-S-v> は nvim 内で <D-V> に正規化される
         ["dd"] = { '"_dd', desc = "Delete line (no yank)" },
         ["x"] = { '"_x', desc = "Delete char (no yank)" },
         ["<Leader>D"] = { "<Cmd>%d _<CR>", desc = "Delete all lines (no yank)" },
@@ -74,9 +78,13 @@ return {
         -- インサートモードへ戻る (カーソル位置も維持される)
         ["<C-z>"] = { "<C-o>u", desc = "Undo (stay in insert mode)" },
         ["<C-y>"] = { "<C-o><C-r>", desc = "Redo (stay in insert mode)" },
+        ["<D-z>"] = { "<C-o>u", desc = "Undo" },
+        ["<D-V>"] = { "<C-r>+", desc = "Paste from system clipboard" },
       },
       v = {
         ["<D-/>"] = { "gc", desc = "Toggle comment", remap = true },
+        ["<D-c>"] = { '"+y', desc = "Copy selection to system clipboard" },
+        ["<D-V>"] = { '"+p', desc = "Paste from system clipboard" },
         ["<A-Up>"] = { ":m '<-2<CR>gv=gv", desc = "Move selection up" },
         ["<A-Down>"] = { ":m '>+1<CR>gv=gv", desc = "Move selection down" },
         ["<S-A-Down>"] = { "ygv<Esc>p", desc = "Duplicate selection down" },
