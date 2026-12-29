@@ -1,5 +1,5 @@
 -- Customize Mason plugins
--- 実行環境（node / dotnet / cargo / python）がある場合だけ、対応するツールを自動インストールする。
+-- 実行環境（node / dotnet / cargo / go / python）がある場合だけ、対応するツールを自動インストールする。
 -- 無い環境では起動時のインストール失敗を避けるためスキップする。
 
 local function has(bin) return vim.fn.executable(bin) == 1 end
@@ -40,6 +40,8 @@ return {
     opts = {
       ensure_installed = collect {
         { name = "python", cond = has "python3" },
+        { name = "coreclr", cond = has "dotnet" }, -- netcoredbg
+        { name = "delve", cond = has "go" },
       },
     },
   },
