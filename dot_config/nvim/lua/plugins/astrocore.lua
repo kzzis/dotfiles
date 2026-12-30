@@ -66,6 +66,9 @@ return {
         ["<A-Up>"] = { ":m-2<CR>==", desc = "Move line up" },
         ["<A-Down>"] = { ":m+1<CR>==", desc = "Move line down" },
         ["<S-A-Down>"] = { "yyp", desc = "Duplicate line down" },
+        -- マウスの戻る/進むボタンでジャンプリストを移動 (VSCode の Go Back / Go Forward)
+        ["<X1Mouse>"] = { "<C-o>", desc = "Jump back" },
+        ["<X2Mouse>"] = { "<C-i>", desc = "Jump forward" },
       },
       v = {
         ["<D-/>"] = { "gc", desc = "Toggle comment", remap = true },

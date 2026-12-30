@@ -136,6 +136,19 @@ return {
                     desc = "Declaration of current symbol",
                     cond = "textDocument/declaration"
                 },
+                -- VSCode 風の定義ジャンプ。ターミナルはマウスイベントに Cmd を載せられないので Alt(Option)+クリックにする
+                ["<M-LeftMouse>"] = {
+                    "<LeftMouse><Cmd>lua vim.lsp.buf.definition()<CR>",
+                    desc = "Definition of clicked symbol",
+                    cond = "textDocument/definition"
+                },
+                ["<F12>"] = {
+                    function()
+                        vim.lsp.buf.definition()
+                    end,
+                    desc = "Definition of current symbol",
+                    cond = "textDocument/definition"
+                },
                 ["<Leader>uY"] = {
                     function()
                         require("astrolsp.toggles").buffer_semantic_tokens()
